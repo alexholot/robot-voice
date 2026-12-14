@@ -1,0 +1,14 @@
+sounddevice>=0.5.0
+numpy>=1.26
+SpeechRecognition>=3.10
+gTTS>=2.5.0
+piper-tts>=1.2.0
+soundfile>=0.12.1
+requests>=2.31
+vosk>=0.3.45
+faster-whisper>=1.2.1
+av>=15
+onnx-asr[cpu,hub]>=0.13.0
+huggingface-hub<1.0
+click<8.2
+

@@ -1,0 +1,36 @@
+# Local Python environment and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist/
+*.spec
+.pytest_cache/
+
+# Credentials, personal preferences, logs, models and recorded audio
+.env
+.env.*
+!.env.example
+config.json
+*credentials*.json
+*secrets*.json
+*.key
+*.pem
+*.log
+models/
+custom_voices.json
+*.onnx
+*.onnx.json
+*.wav
+*.mp3
+*.flac
+*.ogg
+
+# Local editor and OS files
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+_audit*
+_design_check*
