@@ -21,6 +21,7 @@ REQUIRED_IMPORTS = (
     "speech_recognition", "vosk", "piper_tts", "onnxruntime", "onnx_asr",
     "faster_whisper", "av",
 )
+EXIT_NO_PYTHON = 42
 
 
 class InstallError(Exception):
@@ -72,6 +73,9 @@ def describe(info: dict) -> str:
 
 def candidate_commands() -> list[list[str]]:
     candidates: list[list[str]] = []
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        candidates.append([str(Path(local) / "Programs" / "RobotVoice" / "Python312" / "python.exe")])
     py_launcher = shutil.which("py")
     if py_launcher:
         candidates.extend([
@@ -145,13 +149,11 @@ def main() -> int:
         print(f"  Skipped: {describe(info)} - not supported by the Windows packages")
     if selected is None:
         print()
-        print("ERROR: No compatible Python found.")
+        print("No compatible Python found.")
         print("Robot Voice needs 64-bit Python 3.12 (recommended), 3.11 or 3.13.")
         print("32-bit Python and native ARM64 Python cannot install Piper TTS and onnxruntime.")
-        print("Install 64-bit Python 3.12 from https://www.python.org/downloads/windows/")
-        print("Check 'Add python.exe to PATH' in the installer, delete the old .venv folder")
-        print("if it exists, then run install.bat again.")
-        return 1
+        print("install.bat will download and install the official 64-bit Python 3.12 automatically.")
+        return EXIT_NO_PYTHON
     print(f"Using {describe(selected)}: {selected['executable']}", flush=True)
 
     venv_python = VENV / "Scripts" / "python.exe"
@@ -196,6 +198,7 @@ if __name__ == "__main__":
         print("Check your internet connection and run install.bat again.")
         print("If pip mentions 'No matching distribution' for onnxruntime or piper-tts,")
         print("make sure you use 64-bit Python 3.12, 3.11 or 3.13, then delete .venv and retry.")
+        print("If the problem persists, run install.bat again; it can install Python automatically.")
         raise SystemExit(1)
     except KeyboardInterrupt:
         print("\nInstallation cancelled.")
