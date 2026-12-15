@@ -1,3 +1,4 @@
+# Windows: 64-bit Python 3.11-3.13 (3.12 recommended)
 sounddevice>=0.5.0
 numpy>=1.26
 SpeechRecognition>=3.10

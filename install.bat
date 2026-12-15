@@ -2,40 +2,46 @@
 setlocal
 cd /d "%~dp0"
 
-set "PYEXE="
-if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PYEXE=%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
-if not defined PYEXE if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" set "PYEXE=%LOCALAPPDATA%\Programs\Python\Python311\python.exe"
-if not defined PYEXE if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" set "PYEXE=%LOCALAPPDATA%\Programs\Python\Python313\python.exe"
-if not defined PYEXE (
-    where py >nul 2>nul
-    if not errorlevel 1 set "PYEXE=py -3"
-)
-if not defined PYEXE (
-    where python >nul 2>nul
-    if not errorlevel 1 set "PYEXE=python"
-)
+if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" goto use_312
+if exist "%LOCALAPPDATA%\Programs\Python\Python311\python.exe" goto use_311
+if exist "%LOCALAPPDATA%\Programs\Python\Python313\python.exe" goto use_313
+where py >nul 2>nul
+if not errorlevel 1 goto use_py
+where python >nul 2>nul
+if not errorlevel 1 goto use_python
+goto missing
 
-if not defined PYEXE (
-    echo.
-    echo Python 3.10+ was not found.
-    echo Install it from https://www.python.org/downloads/ and run this file again.
-    echo.
-    pause
-    exit /b 1
-)
+:use_312
+"%LOCALAPPDATA%\Programs\Python\Python312\python.exe" "%~dp0install.py"
+goto finish
 
-echo Using: %PYEXE%
-if not exist ".venv\Scripts\python.exe" (
-    echo Creating virtual environment...
-    %PYEXE% -m venv .venv
-    if errorlevel 1 goto fail
-)
+:use_311
+"%LOCALAPPDATA%\Programs\Python\Python311\python.exe" "%~dp0install.py"
+goto finish
 
-echo Installing dependencies...
-".venv\Scripts\python.exe" -m pip install --upgrade pip
-".venv\Scripts\python.exe" -m pip install -r requirements.txt
+:use_313
+"%LOCALAPPDATA%\Programs\Python\Python313\python.exe" "%~dp0install.py"
+goto finish
+
+:use_py
+py -3 "%~dp0install.py"
+goto finish
+
+:use_python
+python "%~dp0install.py"
+goto finish
+
+:missing
+echo.
+echo Python was not found.
+echo Install 64-bit Python 3.12 from https://www.python.org/downloads/windows/
+echo Check "Add python.exe to PATH" in the installer, then run install.bat again.
+echo.
+pause
+exit /b 1
+
+:finish
 if errorlevel 1 goto fail
-
 echo.
 echo ============================================
 echo  Done! Now run run.bat
@@ -46,7 +52,7 @@ exit /b 0
 
 :fail
 echo.
-echo Installation failed. Check your internet connection and try again.
+echo Installation failed. Read the message above, fix the problem and run install.bat again.
 echo.
 pause
 exit /b 1
